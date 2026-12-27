@@ -4,7 +4,7 @@ public class Ingredient : MonoBehaviour
 {
     [SerializeField] private ScriptableObject ingredientList;
 
-    [SerializeField] private int id;
+    public int id;
 
     [SerializeField] private string ingredientName;
 

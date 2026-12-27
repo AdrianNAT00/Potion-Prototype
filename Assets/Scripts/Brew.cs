@@ -4,7 +4,20 @@ using System.Collections.Generic;
 
 public class Brew : MonoBehaviour
 {
+    [SerializeField] private ScriptableObject potionRecipeList;
+
+    [SerializeField] private List<GameObject> potions;
+
     private Ingredient[] ingredients = new Ingredient[2];
+
+    private void Awake()
+    {
+        potionRecipeList = Resources.Load<ScriptableObject>("RecipeList");
+        if (potionRecipeList is not PotionRecipeList recipeList)
+        {
+            Debug.LogError("Invalid potion recipe list assigned.");
+        }
+    }
 
     private void AddIngredient(Ingredient ingredient)
     {
@@ -42,8 +55,25 @@ public class Brew : MonoBehaviour
     {
         if (ingredients[0] != null && ingredients[1] != null)
         {
-            Debug.Log($"Brewing potion with {ingredients[0].name} and {ingredients[1].name}.");
-            // Implement potion brewing logic here
+            string potionID = (potionRecipeList as PotionRecipeList)?.GetPotionIDByIndex(ingredients[0].id, ingredients[1].id);
+            if (!string.IsNullOrEmpty(potionID))
+            {
+                foreach (GameObject potion in potions)
+                {
+                    Potion potionComponent = potion.GetComponent<Potion>();
+                    if (potionComponent != null && potionComponent.id == potionID)
+                    {
+                        Instantiate(potion, transform.position, Quaternion.identity);
+                        Debug.Log($"Brewed potion: {potionComponent.potionName}");
+                        ClearIngredients();
+                        return;
+                    }
+                }
+            }
+            else
+            {
+                Debug.LogWarning("No valid potion recipe found for the selected ingredients.");
+            }
         }
         else
         {
