@@ -9,8 +9,8 @@ public class PotionRecipeList : ScriptableObject
     public string GetPotionIDByIndex(int ingredient1, int ingredient2)
     {
         // Connect the two ingredient IDs as a string key. If the string key contains the same ingredient IDs in any order, return the corresponding potion ID.
-        string key1 = $"{ingredient1}-{ingredient2}";
-        string key2 = $"{ingredient2}-{ingredient1}";
+        string key1 = $"{ingredient1}{ingredient2}";
+        string key2 = $"{ingredient2}{ingredient1}";
 
         foreach (string potion in potionID)
         {

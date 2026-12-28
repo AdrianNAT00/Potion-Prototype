@@ -6,9 +6,12 @@ public class Brew : MonoBehaviour
 {
     [SerializeField] private ScriptableObject potionRecipeList;
 
+    [SerializeField] private UI ui;
+
     [SerializeField] private List<GameObject> potions;
 
-    private Ingredient[] ingredients = new Ingredient[2];
+    // Array of Ingredient structs to hold the two ingredients for brewing
+    private Inventory.Ingredient[] ingredients = new Inventory.Ingredient[2];
 
     private void Awake()
     {
@@ -19,55 +22,55 @@ public class Brew : MonoBehaviour
         }
     }
 
-    private void AddIngredient(Ingredient ingredient)
+    public void AddIngredient(Inventory.Ingredient ingredient)
     {
-        if (ingredients[0] == null)
+        // Check if the ingredient is already in the array
+        for (int i = 0; i < ingredients.Length; i++)
         {
-            ingredients[0] = ingredient;
+            if (ingredients[i].id == ingredient.id && ingredients[i].amount > 0)
+            {
+                Debug.LogWarning($"Ingredient {ingredient.name} is already added.");
+                ui.UpdateBrewUI(ingredients);
+                return;
+            }
         }
-        else if (ingredients[1] == null)
+        // Add the ingredient to the first empty slot
+        for (int i = 0; i < ingredients.Length; i++)
         {
-            ingredients[1] = ingredient;
+            if (ingredients[i].amount == 0)
+            {
+                ingredients[i] = ingredient;
+                Debug.Log($"Added ingredient: {ingredient.name}");
+                ui.UpdateBrewUI(ingredients);
+                return;
+            }
         }
-        else
-        {
-            Debug.LogWarning("Both ingredient slots are already filled.");
-        }
+        Debug.LogWarning("Cannot add more than two ingredients.");
     }
 
-    private void RemoveIngredient(Ingredient ingredient)
+    public void BrewPotion()
     {
-        if (ingredients[0] == ingredient)
+        if (ingredients[0].amount == 0 || ingredients[1].amount == 0)
         {
-            ingredients[0] = null;
+            Debug.LogWarning("Please add two ingredients before brewing.");
+            return;
         }
-        else if (ingredients[1] == ingredient)
+        if (potionRecipeList is PotionRecipeList recipeList)
         {
-            ingredients[1] = null;
-        }
-        else
-        {
-            Debug.LogWarning("Ingredient not found in the brew.");
-        }
-    }
-
-    private void BrewPotion()
-    {
-        if (ingredients[0] != null && ingredients[1] != null)
-        {
-            string potionID = (potionRecipeList as PotionRecipeList)?.GetPotionIDByIndex(ingredients[0].id, ingredients[1].id);
+            string potionID = recipeList.GetPotionIDByIndex(ingredients[0].id, ingredients[1].id);
             if (!string.IsNullOrEmpty(potionID))
             {
-                foreach (GameObject potion in potions)
+                GameObject potionPrefab = potions.Find(p => p.GetComponent<Potion>().id == potionID);
+                if (potionPrefab != null)
                 {
-                    Potion potionComponent = potion.GetComponent<Potion>();
-                    if (potionComponent != null && potionComponent.id == potionID)
-                    {
-                        Instantiate(potion, transform.position, Quaternion.identity);
-                        Debug.Log($"Brewed potion: {potionComponent.potionName}");
-                        ClearIngredients();
-                        return;
-                    }
+                    // Add the potion to the inventory
+                    Inventory inventory = FindAnyObjectByType<Inventory>();
+                    inventory.AddPotion(potionPrefab.name, potionID, potionPrefab);
+                    Debug.Log($"Brewed potion: {potionPrefab.name}");
+                }
+                else
+                {
+                    Debug.LogError($"Potion prefab not found for ID: {potionID}");
                 }
             }
             else
@@ -77,13 +80,30 @@ public class Brew : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("Cannot brew potion. Both ingredient slots must be filled.");
+            Debug.LogError("Invalid potion recipe list assigned.");
         }
+        ClearIngredients();
     }
 
-    private void ClearIngredients()
+    public void ClearIngredients()
     {
-        ingredients[0] = null;
-        ingredients[1] = null;
+        ingredients[0] = new Inventory.Ingredient();
+        ingredients[1] = new Inventory.Ingredient();
+        ui.UpdateBrewUI(ingredients);
+    }
+
+    public void RemoveIngredient()
+    {
+        // Remove the last added ingredient
+        for (int i = ingredients.Length - 1; i >= 0; i--)
+        {
+            if (ingredients[i].amount > 0)
+            {
+                Debug.Log($"Removed ingredient: {ingredients[i].name}");
+                ingredients[i] = new Inventory.Ingredient();
+                ui.UpdateBrewUI(ingredients);
+                return;
+            }
+        }
     }
 }
