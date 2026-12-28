@@ -6,8 +6,10 @@ public class Inventory : MonoBehaviour
     [SerializeField] private UI ui;
     [SerializeField] private Brew brew;
 
+    // Array of ingredient prefabs that can be instantiated when adding ingredients to the inventory
     [SerializeField] private GameObject[] ingredientPrefabs = new GameObject[5];
 
+    //Struct to hold the ingredient and potion data, to be able to hold amounts and names in a single array
     public struct Ingredient
     {
         public int id;
@@ -23,6 +25,7 @@ public class Inventory : MonoBehaviour
         public GameObject prefab;
     }
 
+    // Arrays to hold the ingredients and potions in the inventory
     private Ingredient[] ingredients = new Ingredient[5];
     private Potion[] potions = new Potion[5];
 
@@ -31,12 +34,15 @@ public class Inventory : MonoBehaviour
         ui.UpdateInventoryUI(ingredients, potions);
     }
 
+    //Method to add ingredient to the inventory
     public void AddIngredient(int id)
     {
+        // Check if the ingredient is already in the inventory
         for (int i = 0; i < ingredients.Length; i++)
         {
             if (ingredients[i].id == id && ingredients[i].amount > 0)
             {
+                //Add one to the amount of the ingredient if it is already in the inventory
                 ingredients[i].amount++;
                 ui.UpdateInventoryUI(ingredients, potions);
                 return;
@@ -57,6 +63,7 @@ public class Inventory : MonoBehaviour
         ui.UpdateInventoryUI(ingredients, potions);
     }
 
+    // Method to add a potion to the inventory
     public void AddPotion(string potionName, string id, GameObject prefab)
     {
         for (int i = 0; i < potions.Length; i++)
@@ -85,16 +92,17 @@ public class Inventory : MonoBehaviour
         
     }
 
+    // Method to remove an ingredient from the inventory
     public void RemoveIngredient(int id)
     {
         for (int i = 0; i < ingredients.Length; i++)
         {
-            if (ingredients[i].id == id)
+            if (ingredients[i].id == id && ingredients[i].amount > 0)
             {
                 ingredients[i].amount--;
                 if (ingredients[i].amount <= 0)
                 {
-                    ingredients[i] = new Ingredient(); // Reset the ingredient slot
+                    ingredients[i] = new Ingredient(); 
                 }
                 ui.UpdateInventoryUI(ingredients, potions);
                 return;
@@ -103,6 +111,7 @@ public class Inventory : MonoBehaviour
         Debug.LogWarning($"Ingredient with ID {id} not found in inventory.");
     }
 
+    //Method to add an ingredient to brew
     public void IngredientToBrew(int id)
     {
         if(brew != null)
@@ -111,6 +120,7 @@ public class Inventory : MonoBehaviour
             {
                 if (ingredients[i].id == id && ingredients[i].amount > 0)
                 {
+                    // Add the ingredient to the brew and remove it from the inventory
                     brew.AddIngredient(ingredients[i]);
                     RemoveIngredient(id);
                     ui.UpdateInventoryUI(ingredients, potions);

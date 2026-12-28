@@ -4,10 +4,12 @@ using System.Collections.Generic;
 
 public class Brew : MonoBehaviour
 {
+    // Reference to the ScriptableObject that contains the potion recipes
     [SerializeField] private ScriptableObject potionRecipeList;
 
     [SerializeField] private UI ui;
 
+    // List of potion prefabs that can be instantiated when brewing
     [SerializeField] private List<GameObject> potions;
 
     // Array of Ingredient structs to hold the two ingredients for brewing
@@ -50,6 +52,7 @@ public class Brew : MonoBehaviour
 
     public void BrewPotion()
     {
+        // Check if both ingredient slots are filled
         if (ingredients[0].amount == 0 || ingredients[1].amount == 0)
         {
             Debug.LogWarning("Please add two ingredients before brewing.");
@@ -57,6 +60,7 @@ public class Brew : MonoBehaviour
         }
         if (potionRecipeList is PotionRecipeList recipeList)
         {
+            // Check if the combination of ingredients matches a recipe in the ScriptableObject
             string potionID = recipeList.GetPotionIDByIndex(ingredients[0].id, ingredients[1].id);
             if (!string.IsNullOrEmpty(potionID))
             {
@@ -82,9 +86,11 @@ public class Brew : MonoBehaviour
         {
             Debug.LogError("Invalid potion recipe list assigned.");
         }
+        // Clear the ingredients after brewing
         ClearIngredients();
     }
 
+    //Method to clear the ingredients after brewing
     public void ClearIngredients()
     {
         ingredients[0] = new Inventory.Ingredient();
@@ -92,9 +98,9 @@ public class Brew : MonoBehaviour
         ui.UpdateBrewUI(ingredients);
     }
 
+    //Method to remove the last added ingredient from the brew
     public void RemoveIngredient()
     {
-        // Remove the last added ingredient
         for (int i = ingredients.Length - 1; i >= 0; i--)
         {
             if (ingredients[i].amount > 0)
